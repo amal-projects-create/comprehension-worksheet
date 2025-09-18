@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turtle and Tiger's Adventure - Comprehension</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #2c5f2d;
+            --light-green: #f0fff4;
+            --border-green: #8bb174;
+            --button-bg: #4caf50;
+            --reset-bg: #f44336;
+            --print-bg: #2196F3;
+            --hint-bg: #ff9800;
+            --correct-bg: #dcedc8;
+            --correct-border: #7cb342;
+            --correct-text: #33691e;
+            --incorrect-bg: #ffcdd2;
+            --incorrect-border: #e57373;
+            --incorrect-text: #c62828;
+            --was-correct-border: #a5d6a7;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.9);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-4px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(4px);
+            }
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Patrick Hand', cursive;
+            margin: 0;
+            padding: clamp(15px, 3vw, 20px);
+            background: linear-gradient(135deg, #fdfcf7 0%, #e8f5e9 50%, #e0f7fa 100%);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-green);
+            font-size: clamp(2.2em, 7vmin, 2.8em);
+            text-shadow: 2px 2px #b2dfdb;
+        }
+
+        h2 {
+            text-align: center;
+            color: #555;
+            font-size: clamp(1.5em, 5vmin, 2em);
+            margin-top: -15px;
+            margin-bottom: 25px;
+        }
+
+        .worksheet-container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .progress-section {
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-out both;
+        }
+
+        .progress-bar-container {
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        #progress-bar {
+            width: 0%;
+            background-color: var(--button-bg);
+            height: 15px;
+            border-radius: 10px;
+            transition: width 0.4s ease-out;
+        }
+
+        #score-display {
+            text-align: center;
+            font-size: clamp(1.1em, 3vmin, 1.3em);
+            font-weight: bold;
+            margin-top: 8px;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.4s;
+            color: var(--primary-green);
+            transform: translateY(-10px);
+        }
+
+        #score-display.visible {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .question-section h3 {
+            font-size: clamp(1.3em, 4.5vmin, 1.8em);
+            color: var(--primary-green);
+            border-bottom: 2px solid var(--border-green);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        .question-block {
+            background: var(--light-green);
+            border: 2px solid var(--border-green);
+            border-radius: 15px;
+            padding: clamp(15px, 3vw, 20px);
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            animation: fadeIn 0.5s ease-out both;
+        }
+
+        .question-block:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .question-block:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        .question-block:nth-child(4) {
+            animation-delay: 0.3s;
+        }
+
+        .question-block:nth-child(5) {
+            animation-delay: 0.4s;
+        }
+
+        .question-block p.question-text {
+            font-size: clamp(1.2em, 3.8vmin, 1.5em);
+            margin: 0 0 15px 0;
+            line-height: 1.4;
+        }
+
+        .mcq-options {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 10px;
+        }
+
+        .mcq-option button {
+            width: 100%;
+            text-align: left;
+            padding: 12px 15px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: clamp(1.1em, 3.5vmin, 1.3em);
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mcq-option button:not(:disabled):hover {
+            border-color: var(--primary-green);
+            background: #f9f9f9;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .mcq-option button:focus-visible {
+            outline: 2px solid var(--primary-green);
+            outline-offset: 2px;
+        }
+
+        .mcq-option button.correct {
+            background: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            font-weight: bold;
+            animation: popIn 0.3s ease-out;
+        }
+
+        .mcq-option button.incorrect {
+            background: var(--incorrect-bg);
+            border-color: var(--incorrect-border);
+            color: var(--incorrect-text);
+            animation: shake 0.5s ease-out;
+        }
+
+        .mcq-option button.was-correct {
+            border-width: 3px;
+            border-color: var(--was-correct-border);
+            background-color: #f1f8e9;
+        }
+
+        .mcq-option button:disabled {
+            cursor: default;
+        }
+
+        .mcq-option button:disabled:not(.correct):not(.incorrect) {
+            opacity: 0.6;
+        }
+
+        .subjective-answer textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: clamp(1.1em, 3.5vmin, 1.3em);
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        .subjective-answer textarea:focus-visible {
+            border-color: var(--primary-green);
+            outline: none;
+        }
+
+        .subjective-controls {
+            margin-top: 10px;
+        }
+
+        .reveal-answer {
+            font-size: clamp(0.9em, 2.8vmin, 1em);
+            padding: 6px 12px;
+            background: var(--hint-bg, #ff9800);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .reveal-answer:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .model-answer {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e3f2fd;
+            border: 1px dashed #90caf9;
+            border-radius: 10px;
+            font-size: clamp(1em, 3.2vmin, 1.2em);
+            display: none;
+        }
+
+        .model-answer.visible {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .action-center {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.5s 0.5s ease-out both;
+        }
+
+        .action-center button {
+            margin: 5px;
+            padding: clamp(8px, 2vmin, 12px) clamp(15px, 3vmin, 25px);
+            font-size: clamp(1em, 3vmin, 1.2em);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-center button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        #submit-btn {
+            background: var(--button-bg);
+        }
+
+        #reset-btn {
+            background: var(--reset-bg);
+        }
+
+        #print-btn {
+            background: var(--print-bg);
+        }
+
+        #completion-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s, visibility 0.4s;
+            z-index: 100;
+        }
+
+        #completion-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            transform: scale(0.7);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(to top, #fff1eb, #ace0f9);
+        }
+
+        .show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content h2 {
+            font-size: clamp(1.8em, 6vmin, 2.5em);
+            color: var(--primary-green);
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            font-size: clamp(1.2em, 4vmin, 1.5em);
+            margin-bottom: 20px;
+        }
+
+        .modal-content button {
+            background: var(--primary-green);
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 1.5cm;
+            }
+
+            body {
+                font-family: Arial, sans-serif;
+                background: #fff;
+                color: #000;
+                margin: 0;
+                padding: 0;
+            }
+
+            .worksheet-container {
+                max-width: 100%;
+            }
+
+            h1 {
+                font-size: 20pt;
+            }
+
+            h2 {
+                font-size: 16pt;
+            }
+
+            .question-block {
+                border: 2px solid #000;
+                page-break-inside: avoid;
+                padding: 15px;
+            }
+
+            .mcq-option button {
+                border: 1px solid #000;
+                padding: 8px;
+                font-size: 12pt;
+                display: block;
+                margin-bottom: 5px;
+            }
+
+            .subjective-answer textarea {
+                border: 1px solid #000;
+                min-height: 100px;
+                font-size: 12pt;
+            }
+
+            .action-center,
+            .subjective-controls,
+            .progress-section,
+            .model-answer,
+            .mcq-option button span {
+                display: none;
+            }
+
+            .question-block,
+            .mcq-option {
+                margin-bottom: 15px;
+            }
+
+            .mcq-options {
+                display: block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="worksheet-container">
+        <h1>🐢 Turtle and Tiger's Adventure 🐯</h1>
+        <h2>Reading Comprehension</h2>
+
+        <div class="progress-section">
+            <div class="progress-bar-container">
+                <div id="progress-bar"></div>
+            </div>
+            <div id="score-display">Your Score: 0 / 5</div>
+        </div>
+
+        <div class="question-section">
+            <h3>Multiple Choice Questions</h3>
+            <div class="question-block">
+                <p class="question-text">1. Where do Turtle and Tiger meet every day?</p>
+                <ul class="mcq-options">
+                    <li class="mcq-option"><button data-correct="false">A) In the forest</button></li>
+                    <li class="mcq-option"><button data-correct="true">B) At the beach</button></li>
+                    <li class="mcq-option"><button data-correct="false">C) In the ocean</button></li>
+                    <li class="mcq-option"><button data-correct="false">D) In a cave</button></li>
+                </ul>
+            </div>
+            <div class="question-block">
+                <p class="question-text">2. What does Turtle love to do in the ocean?</p>
+                <ul class="mcq-options">
+                    <li class="mcq-option"><button data-correct="false">A) Roam through the greenery</button></li>
+                    <li class="mcq-option"><button data-correct="false">B) Listen to the sounds of the forest</button></li>
+                    <li class="mcq-option"><button data-correct="true">C) Explore the underwater world</button></li>
+                    <li class="mcq-option"><button data-correct="false">D) Swim with the coral reefs</button></li>
+                </ul>
+            </div>
+            <div class="question-block">
+                <p class="question-text">3. What does Tiger notice one day?</p>
+                <ul class="mcq-options">
+                    <li class="mcq-option"><button data-correct="false">A) A new friend</button></li>
+                    <li class="mcq-option"><button data-correct="true">B) The trees being cut down</button></li>
+                    <li class="mcq-option"><button data-correct="false">C) The flowers are growing</button></li>
+                    <li class="mcq-option"><button data-correct="false">D) A clean forest</button></li>
+                </ul>
+            </div>
+            <div class="question-block">
+                <p class="question-text">4. What does Turtle wonder when he sees trash in the ocean?</p>
+                <ul class="mcq-options">
+                    <li class="mcq-option"><button data-correct="false">A) "Why is the ocean so blue?"</button></li>
+                    <li class="mcq-option"><button data-correct="false">B) "Why are there so many fish?"</button></li>
+                    <li class="mcq-option"><button data-correct="true">C) "Why is there so much trash in the ocean?"</button></li>
+                    <li class="mcq-option"><button data-correct="false">D) "When can I play with Tiger?"</button></li>
+                </ul>
+            </div>
+            <div class="question-block">
+                <p class="question-text">5. What do Turtle and his friends do to make their home clean again?</p>
+                <ul class="mcq-options">
+                    <li class="mcq-option"><button data-correct="false">A) They ask the forest animals for help</button></li>
+                    <li class="mcq-option"><button data-correct="false">B) They decide to find out where the trash is coming from</button></li>
+                    <li class="mcq-option"><button data-correct="true">C) They start picking up trash</button></li>
+                    <li class="mcq-option"><button data-correct="false">D) They ask their friends for help</button></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="question-section">
+            <h3>Subjective Answer Questions</h3>
+            <div class="question-block">
+                <p class="question-text">1. Describe where Turtle and Tiger live.</p>
+                <div class="subjective-answer"><textarea placeholder="Type your answer here..."></textarea></div>
+                <div class="subjective-controls"><button class="reveal-answer">Reveal Model Answer</button></div>
+                <div class="model-answer">
+                    <p><strong>Turtle</strong> lives in the clear, blue ocean.</p>
+                    <p><strong>Tiger</strong> lives in a lush forest.</p>
+                </div>
+            </div>
+            <div class="question-block">
+                <p class="question-text">2. How do Turtle and Tiger feel when they see what is happening to their homes?</p>
+                <div class="subjective-answer"><textarea placeholder="Type your answer here..."></textarea></div>
+                <div class="subjective-controls"><button class="reveal-answer">Reveal Model Answer</button></div>
+                <div class="model-answer">
+                    <p>They feel worried and sad about what is happening.</p>
+                </div>
+            </div>
+            <div class="question-block">
+                <p class="question-text">3. What is the main message of the story?</p>
+                <div class="subjective-answer"><textarea placeholder="Type your answer here..."></textarea></div>
+                <div class="subjective-controls"><button class="reveal-answer">Reveal Model Answer</button></div>
+                <div class="model-answer">
+                    <p>The story's message is that we should help keep our environment clean, just like Turtle and his friends who cleaned up the ocean.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-center">
+            <button id="submit-btn" disabled>Submit Answers</button>
+            <button id="reset-btn">Reset</button>
+            <button id="print-btn">Print Worksheet</button>
+        </div>
+
+        <div id="completion-modal">
+            <div class="modal-content">
+                <h2>Congratulations!</h2>
+                <p>You got a perfect score!</p>
+                <button id="reset-modal-btn">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const totalMCQs = 5;
+            const elements = {
+                mcqBlocks: document.querySelectorAll('.mcq-options'),
+                revealBtns: document.querySelectorAll('.reveal-answer'),
+                textareas: document.querySelectorAll('textarea'),
+                modelAnswers: document.querySelectorAll('.model-answer'),
+                progressBar: document.getElementById('progress-bar'),
+                scoreDisplay: document.getElementById('score-display'),
+                submitBtn: document.getElementById('submit-btn'),
+                resetBtn: document.getElementById('reset-btn'),
+                printBtn: document.getElementById('print-btn'),
+                modal: document.getElementById('completion-modal'),
+                resetModalBtn: document.getElementById('reset-modal-btn')
+            };
+            let gameState = {
+                answeredMCQs: new Set(),
+                score: 0
+            };
+
+            const updateProgress = () => {
+                const progressPercent = (gameState.answeredMCQs.size / totalMCQs) * 100;
+                elements.progressBar.style.width = `${progressPercent}%`;
+                elements.submitBtn.disabled = gameState.answeredMCQs.size !== totalMCQs;
+            };
+
+            elements.mcqBlocks.forEach((block, index) => {
+                const questionId = `mcq-${index + 1}`;
+                block.querySelectorAll('button').forEach(button => {
+                    button.addEventListener('click', () => {
+                        if (gameState.answeredMCQs.has(questionId)) return;
+                        gameState.answeredMCQs.add(questionId);
+                        const isCorrect = button.dataset.correct === 'true';
+                        if (isCorrect) {
+                            gameState.score++;
+                            button.classList.add('correct');
+                        } else {
+                            button.classList.add('incorrect');
+                            block.querySelector('button[data-correct="true"]').classList.add('was-correct');
+                        }
+                        block.querySelectorAll('button').forEach(btn => btn.disabled = true);
+                        updateProgress();
+                    });
+                });
+            });
+
+            elements.textareas.forEach(textarea => {
+                const revealBtn = textarea.closest('.question-block').querySelector('.reveal-answer');
+                if (revealBtn) {
+                    revealBtn.disabled = true;
+                    textarea.addEventListener('input', () => {
+                        revealBtn.disabled = textarea.value.trim() === '';
+                    });
+                }
+            });
+
+            elements.revealBtns.forEach(button => {
+                button.addEventListener('click', () => {
+                    button.closest('.question-block').querySelector('.model-answer').classList.add('visible');
+                });
+            });
+            elements.submitBtn.addEventListener('click', () => {
+                elements.scoreDisplay.textContent = `Your Score: ${gameState.score} / ${totalMCQs}`;
+                elements.scoreDisplay.classList.add('visible');
+                if (gameState.score === totalMCQs) elements.modal.classList.add('show');
+            });
+
+            const resetWorksheet = () => {
+                gameState = {
+                    answeredMCQs: new Set(),
+                    score: 0
+                };
+                elements.mcqBlocks.forEach(b => {
+                    b.querySelectorAll('button').forEach(btn => {
+                        btn.classList.remove('correct', 'incorrect', 'was-correct');
+                        btn.disabled = false;
+                    });
+                });
+                elements.textareas.forEach(a => a.value = '');
+                elements.modelAnswers.forEach(m => m.classList.remove('visible'));
+                elements.revealBtns.forEach(btn => btn.disabled = true);
+                elements.scoreDisplay.classList.remove('visible');
+                elements.modal.classList.remove('show');
+                updateProgress();
+            };
+
+            elements.resetBtn.addEventListener('click', resetWorksheet);
+            elements.resetModalBtn.addEventListener('click', () => {
+                elements.modal.classList.remove('show');
+                resetWorksheet();
+            });
+            elements.printBtn.addEventListener('click', () => window.print());
+        });
+    </script>
+
+</body>
+
+</html>
